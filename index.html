@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROJECT _MR_ROBOT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Merriweather:wght@400;700&family=PT+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #111827;
+            --bg-secondary: #1f2937;
+            --border-color: #374151;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --accent-color: #3b82f6;
+            --progress-bg: #374151;
+            --progress-fill: #2563eb;
+            --completed-color: #10b981;
+        }
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+        .progress-bar {
+            background-color: var(--progress-bg);
+            border-radius: 9999px;
+            overflow: hidden;
+            height: 1rem;
+        }
+        .progress-bar-fill {
+            background-color: var(--progress-fill);
+            transition: width 0.5s ease-out;
+            height: 100%;
+        }
+        .progress-bar-fill.completed {
+            background-color: var(--completed-color);
+        }
+        .task-checkbox {
+            min-width: 1.25rem;
+            min-height: 1.25rem;
+        }
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        .lucide {
+            width: 1rem;
+            height: 1rem;
+            stroke-width: 2;
+        }
+        .custom-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23d1d5db' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' class='lucide lucide-chevron-down'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1em;
+            padding-right: 2.5rem;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-white">Project _Mr_Robot</h1>
+            <p class="text-md text-gray-400 mt-2">Master cybersecurity by day, hack the shadows by night—your journey from white hat to dark criminal</p>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Column: Progress & Certificate -->
+            <aside class="lg:col-span-1 space-y-8 lg:sticky top-8 self-start">
+                <!-- Overall Progress -->
+                <div class="bg-bg-secondary p-6 rounded-lg shadow-lg">
+                    <h2 class="text-xl font-semibold mb-4">Overall Progress</h2>
+                    <div id="overall-progress-container">
+                        <!-- Overall progress bar will be injected here -->
+                    </div>
+                </div>
+
+                <!-- Domain-wise Progress -->
+                <div class="bg-bg-secondary p-6 rounded-lg shadow-lg">
+                    <h2 class="text-xl font-semibold mb-4">Domain Progress</h2>
+                    <div id="domain-progress-container" class="space-y-4">
+                        <!-- Domain progress bars will be injected here -->
+                    </div>
+                </div>
+
+                <!-- Certificate Generator -->
+                <div class="bg-bg-secondary p-6 rounded-lg shadow-lg">
+                    <h2 class="text-xl font-semibold mb-4">Generate Certificate</h2>
+                    <p class="text-gray-400 text-sm mb-4">Complete all tasks in a domain to unlock your certificate.</p>
+                    <div class="space-y-4">
+                        <input type="text" id="certificate-name" placeholder="Enter Your Full Name" class="w-full bg-gray-700 text-white p-3 rounded-md border border-border-color focus:ring-2 focus:ring-accent-color focus:outline-none">
+                        <select id="domain-select" class="w-full bg-gray-700 text-white p-3 rounded-md border border-border-color focus:ring-2 focus:ring-accent-color focus:outline-none custom-select" disabled>
+                            <option>Select a completed domain</option>
+                        </select>
+                        <button id="generate-pdf" class="w-full bg-accent-color hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md transition duration-300 disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            Download Certificate
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Column: Roadmap -->
+            <main class="lg:col-span-2">
+                <!-- Filter and Search Controls -->
+                <div class="bg-bg-secondary p-4 rounded-lg shadow-lg mb-6 flex flex-col sm:flex-row gap-4 sticky top-8 z-10">
+                    <div class="flex-1">
+                        <label for="search-input" class="block text-sm font-medium text-gray-400 mb-1">Search Roadmap</label>
+                        <input type="search" id="search-input" placeholder="e.g., 'XSS', 'Python', 'Week 5'..." class="w-full bg-gray-700 text-white p-2 rounded-md border border-border-color focus:ring-2 focus:ring-accent-color focus:outline-none">
+                    </div>
+                    <div class="flex-1">
+                        <label for="domain-filter" class="block text-sm font-medium text-gray-400 mb-1">Filter by Domain</label>
+                        <select id="domain-filter" class="w-full bg-gray-700 text-white p-2 rounded-md border border-border-color focus:ring-2 focus:ring-accent-color focus:outline-none custom-select">
+                            <option value="all">All Domains</option>
+                            <!-- Domains will be populated here -->
+                        </select>
+                    </div>
+                </div>
+
+                <div id="roadmap-container" class="space-y-4">
+                    <!-- Weeks will be dynamically injected here -->
+                </div>
+            </main>
+
+        </div>
+    </div>
+    
+    <!-- Hidden element for PDF generation -->
+    <div id="certificate-template" class="w-[800px] h-[565px] p-8 bg-gray-50 text-gray-800 absolute -left-full -top-full" style="font-family: 'Merriweather', serif;">
+        <div class="w-full h-full border-4 border-amber-800 p-4 relative flex flex-col items-center justify-center text-center bg-white" style="background-image: url('data:image/svg+xml;utf8,<svg width=\"100\" height=\"100\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm81-67c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-26 75c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zM32 41c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z\" fill=\"%23a16207\" fill-opacity=\"0.05\" fill-rule=\"evenodd\"/></svg>');">
+            
+            <h1 class="text-5xl font-bold text-amber-900" style="font-family: 'Merriweather', serif;">Certificate of Completion</h1>
+            <p class="text-xl mt-4">This is presented to</p>
+
+            <p id="cert-name" class="text-5xl text-gray-800 my-8 italic" style="font-family: 'PT Serif', serif;">YOUR NAME HERE</p>
+
+            <p class="text-xl">for successfully completing the</p>
+            <p id="cert-domain" class="text-3xl font-bold my-4 text-amber-900">Python</p>
+            <p class="text-xl">in <strong>Project _Mr_Robot</strong></p>
+
+            <div class="flex justify-between w-full mt-auto items-end px-4">
+                <div class="text-left">
+                    <p class="font-semibold text-gray-600 mb-2">Date</p>
+                    <p id="cert-date" class="border-t-2 border-gray-700 pt-1 font-semibold"></p>
+                </div>
+
+                <div class="text-center relative">
+                    <div class="w-24 h-24 absolute inset-x-0 -top-2 mx-auto"> 
+                        <svg viewBox="0 0 100 100" class="transform -rotate-12">
+                            <circle cx="50" cy="50" r="48" fill="none" stroke="#312e81" stroke-width="1"/>
+                            <circle cx="50" cy="50" r="42" fill="none" stroke="#312e81" stroke-width="1.5"/>
+                            <defs>
+                                <path id="circlePath" d="M 10, 50 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0" />
+                            </defs>
+                            <text font-family="Merriweather" font-size="11" fill="#312e81" font-weight="bold">
+                                <textPath xlink:href="#circlePath" startOffset="50%" text-anchor="middle">
+                                    _Mr_Robot_
+                                </textPath>
+                            </text>
+                        </svg>
+                    </div>
+                    <p class="text-4xl italic pt-8" style="font-family: 'Great Vibes', cursive;">Shivam Kumar</p>
+                    <p class="border-t-2 border-gray-700 pt-1 font-semibold">Signature</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const roadmapData = [
+            {"id":1,"weekLabel":"Week 1","title":"OSI & TCP/IP model","startDate":null,"endDate":null,"tasks":[{"id":"1-1","text":"OSI & TCP-IP model theory","domain":"Networking","tools":"Wireshark,Tcpdump","books":"Computer Networking: A Top-Down Approach","youtube":"NetworkChuck,David Bombal","project":"Packet layer mapping","ai":"Generate OSI cheatsheet"},{"id":"1-2","text":"IPv4 basics & IPv6 intro","domain":"Networking","tools":"iproute2,iperf","books":"Network Warrior","youtube":"NetworkChuck","project":"IP addressing exercises","ai":"Automate subnet tasks"}]},
+            {"id":2,"weekLabel":"Week 2","title":"Ports, protocols & handshakes","startDate":null,"endDate":null,"tasks":[{"id":"2-1","text":"TCP vs UDP & 3-way handshake","domain":"Networking","tools":"Wireshark,Tcpdump","books":"Practical Packet Analysis","youtube":"Chris Greer","project":"Capture + explain handshake","ai":"Detect handshake anomalies"},{"id":"2-2","text":"Common protocols (HTTP,DNS,SMTP,SSH)","domain":"Networking","tools":"curl,dig,nslookup","books":"Computer Networking","youtube":"David Bombal","project":"Protocol lab","ai":"Generate protocol filters"}]},
+            {"id":3,"weekLabel":"Week 3","title":"Subnetting & CIDR","startDate":null,"endDate":null,"tasks":[{"id":"3-1","text":"Subnetting practice & CIDR","domain":"Networking","tools":"ipcalc,python","books":"CCNA Official Cert Guide","youtube":"David Bombal","project":"Subnet calculator script","ai":"Create subnetter code"},{"id":"3-2","text":"Public/Private IPs & NAT","domain":"Networking","tools":"iptables,ip","books":"Network Warrior","youtube":"NetworkChuck","project":"NAT lab","ai":"Explain NAT scenarios"}]},
+            {"id":4,"weekLabel":"Week 4","title":"Packet capture & analysis","startDate":null,"endDate":null,"tasks":[{"id":"4-1","text":"Wireshark deep dive","domain":"Networking","tools":"Wireshark,tshark","books":"Practical Packet Analysis","youtube":"Chris Greer","project":"Filter workbook","ai":"Create filter templates"},{"id":"4-2","text":"Tcpdump & tshark automation","domain":"Networking","tools":"tcpdump,tshark","books":"Linux Network Administration","youtube":"NetworkChuck","project":"CLI capture scripts","ai":"Automate pcap parsing"}]},
+            {"id":5,"weekLabel":"Week 5","title":"Python basics for pentesting","startDate":null,"endDate":null,"tasks":[{"id":"5-1","text":"Python syntax: variables, loops, functions","domain":"Python","tools":"python3","books":"Automate the Boring Stuff with Python","youtube":"freeCodeCamp,John Hammond","project":"Mini scripts set","ai":"Generate practice problems"},{"id":"5-2","text":"Socket programming & simple scanners","domain":"Python","tools":"socket,threading,scapy","books":"Black Hat Python","youtube":"John Hammond","project":"TCP/UDP port scanner","ai":"Optimize scanning with LLM"}]},
+            {"id":6,"weekLabel":"Week 6","title":"Nmap, Masscan & scanning techniques","startDate":null,"endDate":null,"tasks":[{"id":"6-1","text":"Nmap fundamentals & NSE","domain":"Networking","tools":"nmap,nse","books":"Nmap Network Scanning","youtube":"HackerSploit","project":"Custom NSE script","ai":"Generate NSE script idea"},{"id":"6-2","text":"Masscan for wide-range scans","domain":"Networking","tools":"masscan","books":"Masscan docs","youtube":"HackerSploit","project":"Masscan workflow","ai":"Parse masscan output"}]},
+            {"id":7,"weekLabel":"Week 7","title":"Netcat, socat & raw sockets","startDate":null,"endDate":null,"tasks":[{"id":"7-1","text":"Netcat raw sockets & reverse shells","domain":"Networking","tools":"netcat,socat","books":"Practical Malware Analysis (network)","youtube":"John Hammond","project":"Reverse shell lab","ai":"Create helper scripts"},{"id":"7-2","text":"Hping3 & packet crafting","domain":"Networking","tools":"hping3,scapy","books":"Packet crafting resources","youtube":"GynvaelEN","project":"Packet fuzzing experiments","ai":"Generate fuzz payloads"}]},
+            {"id":8,"weekLabel":"Week 8","title":"Linux fundamentals & filesystem","startDate":null,"endDate":null,"tasks":[{"id":"8-1","text":"Linux filesystem, permissions, users","domain":"Linux","tools":"ls,chmod,chown","books":"The Linux Command Line","youtube":"The Cyber Mentor","project":"Permission audit script","ai":"Create permission checks"},{"id":"8-2","text":"System services, package managers","domain":"Linux","tools":"systemctl,apt,yum","books":"Linux Bible","youtube":"NetworkChuck","project":"Auto-install scripts","ai":"Generate install playbook"}]},
+            {"id":9,"weekLabel":"Week 9","title":"Bash scripting & automation","startDate":null,"endDate":null,"tasks":[{"id":"9-1","text":"Bash scripting essentials","domain":"Linux","tools":"bash,cron","books":"Classic Shell Scripting","youtube":"The Cyber Mentor","project":"Recon bash toolkit","ai":"Create script templates"},{"id":"9-2","text":"Logs, journalctl & monitoring","domain":"Linux","tools":"journalctl,logrotate","books":"Linux Administration","youtube":"Chris Titus Tech","project":"Log monitor with alerts","ai":"Auto-parse logs"}]},
+            {"id":10,"weekLabel":"Week 10","title":"Privilege basics & privesc prep","startDate":null,"endDate":null,"tasks":[{"id":"10-1","text":"SUID/GUID & PATH abuse basics","domain":"Linux","tools":"find,GTFOBins","books":"Linux Privilege Escalation","youtube":"LiveOverflow","project":"Privesc audit script","ai":"Enumerate common vectors"},{"id":"10-2","text":"Cron jobs & scheduled tasks abuse","domain":"Linux","tools":"crontab,systemd","books":"Linux Priv Escalation","youtube":"LiveOverflow","project":"Cron abuse demo","ai":"Detect malicious crons"}]},
+            {"id":11,"weekLabel":"Week 11","title":"HTTP, headers, cookies","startDate":null,"endDate":null,"tasks":[{"id":"11-1","text":"HTTP/HTTPS fundamentals & headers","domain":"Web","tools":"curl,HTTPie,Burp","books":"Web App Hacker's Handbook","youtube":"PortSwigger","project":"Header inspector","ai":"Generate header fuzz cases"},{"id":"11-2","text":"Cookies, SameSite, sessions","domain":"Web","tools":"Burp,devtools","books":"WAWH","youtube":"PortSwigger","project":"Session hijack lab","ai":"Detect insecure cookie flags"}]},
+            {"id":12,"weekLabel":"Week 12","title":"OWASP Top 10 overview","startDate":null,"endDate":null,"tasks":[{"id":"12-1","text":"Map OWASP Top 10 to tests","domain":"Web","tools":"DVWA,JuiceShop","books":"OWASP Docs,WAWH","youtube":"PortSwigger","project":"OWASP test matrix","ai":"Auto-generate test cases"},{"id":"12-2","text":"IDOR & access control flaws","domain":"Web","tools":"Burp,Postman","books":"WAWH","youtube":"HackerSploit","project":"IDOR lab","ai":"Find IDOR candidates"}]},
+            {"id":13,"weekLabel":"Week 13","title":"Forms, auth & tokens","startDate":null,"endDate":null,"tasks":[{"id":"13-1","text":"Forms, CSRF & tokens","domain":"Web","tools":"Burp,CSRFTester","books":"OWASP Docs","youtube":"PortSwigger","project":"CSRF fake login","ai":"Generate CSRF payloads"},{"id":"13-2","text":"Login flow analysis & bypass","domain":"Web","tools":"Burp,Selenium","books":"Hacker Playbook","youtube":"The Cyber Mentor","project":"Login bypass lab","ai":"Create testcases"}]},
+            {"id":14,"weekLabel":"Week 14","title":"Directory discovery & recon","startDate":null,"endDate":null,"tasks":[{"id":"14-1","text":"Dirb,Gobuster,Ffuf fuzzing","domain":"Web","tools":"dirb,gobuster,ffuf","books":"Web recon resources","youtube":"HackerSploit","project":"Custom wordlist fuzz","ai":"Prioritize endpoints"},{"id":"14-2","text":"Shodan & external recon","domain":"OSINT","tools":"Shodan,Amass,sublist3r","books":"OSINT Techniques","youtube":"The Cyber Mentor","project":"Subdomain finder","ai":"Aggregate recon results"}]},
+            {"id":15,"weekLabel":"Week 15","title":"SQL fundamentals","startDate":null,"endDate":null,"tasks":[{"id":"15-1","text":"SQL basics: selects, joins","domain":"Web","tools":"SQLite,MySQL","books":"SQL for Hackers","youtube":"Traversy Media","project":"Practice queries lab","ai":"Generate query exercises"},{"id":"15-2","text":"Error-based & union SQLi","domain":"Web","tools":"sqlmap,Burp","books":"WAWH","youtube":"HackerSploit","project":"SQLi lab","ai":"Automate payload variants"}]},
+            {"id":16,"weekLabel":"Week 16","title":"Blind & time-based SQLi","startDate":null,"endDate":null,"tasks":[{"id":"16-1","text":"Blind & time-based SQLi techniques","domain":"Web","tools":"sqlmap,Burp","books":"WAWH","youtube":"HackerSploit","project":"Blind SQLi lab","ai":"Automate timing attacks"},{"id":"16-2","text":"Database dumping & exfiltration","domain":"Web","tools":"sqlmap,sqlninja","books":"sqlmap docs","youtube":"Null Byte","project":"DB dump practice","ai":"Parse DB dumps"}]},
+            {"id":17,"weekLabel":"Week 17","title":"Password cracking & wordlists","startDate":null,"endDate":null,"tasks":[{"id":"17-1","text":"John the Ripper basics","domain":"Forensics","tools":"john,hashcat","books":"Practical Hash Cracking","youtube":"Hashcat","project":"Crack lab","ai":"Tune rulesets"},{"id":"17-2","text":"Hydra,Medusa & online bruteforce","domain":"Web","tools":"hydra,medusa","books":"Penetration Testing: A Hands-On Guide","youtube":"Null Byte","project":"Ethical brute-force lab","ai":"Throttle detection automation"}]},
+            {"id":18,"weekLabel":"Week 18","title":"WAF bypass & protections","startDate":null,"endDate":null,"tasks":[{"id":"18-1","text":"WAF bypass techniques","domain":"Web","tools":"Burp,obfuscation","books":"WAWH","youtube":"PortSwigger","project":"Bypass experiments","ai":"Generate obfuscation patterns"},{"id":"18-2","text":"Input filtering & sanitization testing","domain":"Web","tools":"Burp,ffuf","books":"OWASP Docs","youtube":"PortSwigger","project":"Filter bypass lab","ai":"Suggest encodings"}]},
+            {"id":19,"weekLabel":"Week 19","title":"XSS: reflected, stored, DOM","startDate":null,"endDate":null,"tasks":[{"id":"19-1","text":"Reflected XSS detection & payloads","domain":"Web","tools":"Burp,XSStrike","books":"WAWH","youtube":"PortSwigger","project":"Reflected XSS lab","ai":"Generate payload variants"},{"id":"19-2","text":"Stored & DOM XSS exploitation","domain":"Web","tools":"BeEF,PayloadsAllTheThings","books":"WAWH","youtube":"LiveOverflow","project":"Stored XSS lab","ai":"Automate XSS scanning"}]},
+            {"id":20,"weekLabel":"Week 20","title":"CSRF & session attacks","startDate":null,"endDate":null,"tasks":[{"id":"20-1","text":"CSRF token analysis & attacks","domain":"Web","tools":"Burp,CSRFProbe","books":"OWASP Docs","youtube":"PortSwigger","project":"CSRF campaign lab","ai":"Generate testcases"},{"id":"20-2","text":"Session fixation & cookie hijack","domain":"Web","tools":"BeEF,Burp","books":"WAWH","youtube":"PortSwigger","project":"Session hijack lab","ai":"Automate cookie harvesting"}]},
+            {"id":21,"weekLabel":"Week 21","title":"LFI/RFI & file uploads","startDate":null,"endDate":null,"tasks":[{"id":"21-1","text":"Local/Remote File Inclusion techniques","domain":"Web","tools":"Burp,ffuf","books":"WAWH","youtube":"HackerSploit","project":"LFI log poisoning lab","ai":"Find LFI sinks"},{"id":"21-2","text":"File upload protections & bypasses","domain":"Web","tools":"Burp,ffuf","books":"WAWH","youtube":"The Cyber Mentor","project":"Upload RCE lab","ai":"Generate bypass payloads"}]},
+            {"id":22,"weekLabel":"Week 22","title":"RCE & command injection","startDate":null,"endDate":null,"tasks":[{"id":"22-1","text":"Command injection variants & proofs","domain":"Web","tools":"Burp,netcat","books":"WAWH","youtube":"John Hammond","project":"Reverse shell upload","ai":"Create reverse shell variants"},{"id":"22-2","text":"Sandbox escapes & restricted shells","domain":"Reverse","tools":"python,chroot","books":"Hacking: The Art of Exploitation","youtube":"GynvaelEN","project":"Escape scenarios","ai":"Suggest escape approaches"}]},
+            {"id":23,"weekLabel":"Week 23","title":"OSINT: passive recon","startDate":null,"endDate":null,"tasks":[{"id":"23-1","text":"Passive OSINT techniques","domain":"OSINT","tools":"theHarvester,whois","books":"Open Source Intelligence Techniques","youtube":"Michael Bazzell","project":"Profile target lab","ai":"Summarize footprints"},{"id":"23-2","text":"Active OSINT & metadata extraction","domain":"OSINT","tools":"exiftool,scalpel","books":"OSINT Techniques","youtube":"The Cyber Mentor","project":"Metadata scraper","ai":"Automate metadata reports"}]},
+            {"id":24,"weekLabel":"Week 24","title":"Anonymity: Tor, VPN, Proxychains","startDate":null,"endDate":null,"tasks":[{"id":"24-1","text":"TOR & Whonix usage","domain":"Networking","tools":"tor,whonix","books":"Tor docs","youtube":"Null Byte","project":"Tor lab","ai":"Checklist for safe use"},{"id":"24-2","text":"VPN setups & Proxychains","domain":"Networking","tools":"openvpn,proxychains","books":"Network Security","youtube":"NetworkChuck","project":"Chain VPN lab","ai":"Automate VPN configs"}]},
+            {"id":25,"weekLabel":"Week 25","title":"Social engineering basics","startDate":null,"endDate":null,"tasks":[{"id":"25-1","text":"Phishing campaign design (ethical)","domain":"Social","tools":"Gophish,mailtrap","books":"Social Engineering: The Science of Human Hacking","youtube":"The Cyber Mentor","project":"Phishing lab","ai":"Generate phishing templates"},{"id":"25-2","text":"Vishing & pretext scripts","domain":"Social","tools":"phone lab","books":"Social Engineering resources","youtube":"Michael Bazzell","project":"Vishing script design","ai":"Roleplay pretexts"}]},
+            {"id":26,"weekLabel":"Week 26","title":"AI-assisted OSINT & SE","startDate":null,"endDate":null,"tasks":[{"id":"26-1","text":"LLM summarization of OSINT results","domain":"AI","tools":"OpenAI API,LangChain","books":"Practical AI for Pentesters","youtube":"Two Minute Papers","project":"OSINT summarizer","ai":"Auto-generate intel reports"},{"id":"26-2","text":"Prompt injection & LLM hardening","domain":"AI","tools":"OpenAI,local LLMs","books":"LLM security docs","youtube":"Security research channels","project":"Prompt injection tests","ai":"Design injection tests"}]},
+            {"id":27,"weekLabel":"Week 27","title":"Android structure & Termux","startDate":null,"endDate":null,"tasks":[{"id":"27-1","text":"APK structure & manifest analysis","domain":"Mobile","tools":"apktool,jadx","books":"Android Hacker's Handbook","youtube":"LiveOverflow","project":"APK inspect lab","ai":"Summarize manifest risks"},{"id":"27-2","text":"Termux & ADB basics","domain":"Mobile","tools":"termux,adb","books":"Termux docs","youtube":"Tech With Tim","project":"ADB automation scripts","ai":"Automate pushes"}]},
+            {"id":28,"weekLabel":"Week 28","title":"Static mobile analysis & MobSF","startDate":null,"endDate":null,"tasks":[{"id":"28-1","text":"Static analysis with MobSF & JADX","domain":"Mobile","tools":"mobsf,jadx","books":"Mobile pentesting resources","youtube":"AppSec Labs","project":"Reverse engineer app","ai":"Extract risky APIs"},{"id":"28-2","text":"Dynamic analysis with Frida","domain":"Mobile","tools":"frida,frida-server","books":"Frida docs","youtube":"Frida Tech Talks","project":"Runtime hooking lab","ai":"Auto-generate frida hooks"}]},
+            {"id":29,"weekLabel":"Week 29","title":"Drozer & exploitation","startDate":null,"endDate":null,"tasks":[{"id":"29-1","text":"Drozer for component testing","domain":"Mobile","tools":"drozer","books":"Mobile security books","youtube":"MobileSec","project":"Exploit components lab","ai":"Suggest exploit paths"},{"id":"29-2","text":"Rooting & sandbox bypass basics","domain":"Mobile","tools":"magisk,adb","books":"Android Hacker's Handbook","youtube":"Stoker","project":"Root lab on emulator","ai":"Detect rooting traces"}]},
+            {"id":30,"weekLabel":"Week 30","title":"Mobile AI-assisted discovery","startDate":null,"endDate":null,"tasks":[{"id":"30-1","text":"LLM-assisted APK risk scoring","domain":"AI","tools":"OpenAI API,MobSF","books":"Practical AI for Pentesters","youtube":"John Hammond","project":"Risk scorer","ai":"Automate risk reports"},{"id":"30-2","text":"Mobile malware simulation (sandbox)","domain":"Malware","tools":"emulator,apktool,frida","books":"Practical Malware Analysis","youtube":"MalwareTech","project":"Behavior simulation","ai":"Summarize behaviors"}]},
+            {"id":31,"weekLabel":"Week 31","title":"C/C++ basics for exploit dev","startDate":null,"endDate":null,"tasks":[{"id":"31-1","text":"C basics: buffers & pointers","domain":"Reverse","tools":"gcc,gdb","books":"Hacking: The Art of Exploitation","youtube":"LiveOverflow","project":"Vulnerable C program","ai":"Explain buffer overflow"},{"id":"31-2","text":"Compile/runtime basics & debugging","domain":"Reverse","tools":"gdb,strace","books":"Hacking: The Art of Exploitation","youtube":"GynvaelEN","project":"Compile+debug lab","ai":"Automate debug scripts"}]},
+            {"id":32,"weekLabel":"Week 32","title":"Assembly & shellcode","startDate":null,"endDate":null,"tasks":[{"id":"32-1","text":"x86/x64 assembly fundamentals","domain":"Reverse","tools":"nasm,gdb","books":"Practical Reverse Engineering","youtube":"LiveOverflow,GynvaelEN","project":"Write simple shellcode","ai":"Disassemble assistance"},{"id":"32-2","text":"msfvenom & shellcode testing","domain":"Malware","tools":"msfvenom,netcat","books":"Hacking: The Art of Exploitation","youtube":"John Hammond","project":"Shellcode injection lab","ai":"Polish payloads"}]},
+            {"id":33,"weekLabel":"Week 33","title":"Ghidra & binary analysis","startDate":null,"endDate":null,"tasks":[{"id":"33-1","text":"Ghidra basics & call graph analysis","domain":"Reverse","tools":"Ghidra,radare2","books":"Practical Malware Analysis,IDA Pro Book","youtube":"GynvaelEN,MalwareTech","project":"Analyze sample binary","ai":"Summarize call graphs"},{"id":"33-2","text":"PE/ELF internals & unpacking","domain":"Reverse","tools":"pefile,upx","books":"Practical Malware Analysis","youtube":"LiveOverflow","project":"Unpack & inspect","ai":"Assist unpacking steps"}]},
+            {"id":34,"weekLabel":"Week 34","title":"Malware fundamentals & obfuscation","startDate":null,"endDate":null,"tasks":[{"id":"34-1","text":"PE structure & DLL injection","domain":"Malware","tools":"PEStudio,Ghidra","books":"Practical Malware Analysis","youtube":"MalwareTech","project":"DLL injection demo (lab)","ai":"Detect injection traces"},{"id":"34-2","text":"Obfuscation: XOR/Base64 & crypters","domain":"Malware","tools":"pyinstaller,veil","books":"Malware Analyst's Cookbook","youtube":"John Hammond","project":"Obfuscation demo","ai":"Evaluate obfuscation"}]},
+            {"id":35,"weekLabel":"Week 35","title":"Linux privilege escalation advanced","startDate":null,"endDate":null,"tasks":[{"id":"35-1","text":"SUID/GUID hunting & exploitation","domain":"Linux","tools":"linpeas,GTFOBins","books":"Linux Privilege Escalation","youtube":"The Cyber Mentor","project":"Linux PrivEsc lab","ai":"Automate checks"},{"id":"35-2","text":"PATH, cron & service abuse patterns","domain":"Linux","tools":"crontab,systemctl","books":"Linux Priv Escalation","youtube":"LiveOverflow","project":"Cron abuse demo","ai":"Detect suspicious entries"}]},
+            {"id":36,"weekLabel":"Week 36","title":"Windows privilege escalation","startDate":null,"endDate":null,"tasks":[{"id":"36-1","text":"Registry, tokens & service abuse","domain":"AD","tools":"winpeas,Watson,PowerShell","books":"Windows Internals","youtube":"IppSec","project":"Windows PrivEsc lab","ai":"Suggest escalation vectors"},{"id":"36-2","text":"Scheduled tasks & DLL hijacking","domain":"AD","tools":"Sysinternals","books":"Windows security resources","youtube":"IppSec","project":"DLL hijack lab","ai":"Enumerate vectors"}]},
+            {"id":37,"weekLabel":"Week 37","title":"Buffer overflow & ROP basics","startDate":null,"endDate":null,"tasks":[{"id":"37-1","text":"Buffer overflow fundamentals & exploits","domain":"Reverse","tools":"gdb,pwndbg","books":"Hacking: The Art of Exploitation","youtube":"LiveOverflow","project":"Exploit crafting lab","ai":"Find ROP gadgets"},{"id":"37-2","text":"Heap exploitation & advanced primitives","domain":"Reverse","tools":"gdb,heap-exploit-tools","books":"Exploit dev resources","youtube":"GynvaelEN","project":"Heap lab","ai":"Suggest exploitation steps"}]},
+            {"id":38,"weekLabel":"Week 38","title":"Exploit automation with AI","startDate":null,"endDate":null,"tasks":[{"id":"38-1","text":"Use LLMs to outline exploit steps","domain":"AI","tools":"OpenAI API,LangChain","books":"Practical AI for Pentesters","youtube":"John Hammond","project":"Exploit plan generator","ai":"Auto-generate checklist"},{"id":"38-2","text":"POC scaffolds & templates","domain":"AI","tools":"python,LLMs","books":"Hacker Playbook","youtube":"The Cyber Mentor","project":"POC generator","ai":"Scaffold exploit code"}]},
+            {"id":39,"weekLabel":"Week 39","title":"Wireless fundamentals & hardware","startDate":null,"endDate":null,"tasks":[{"id":"39-1","text":"802.11 basics & monitor mode","domain":"Wireless","tools":"airmon-ng,iwconfig","books":"Penetration Testing: Wireless Networks","youtube":"Stök,Heath Adams","project":"Wireless lab setup","ai":"Channel analysis"},{"id":"39-2","text":"USB Wi-Fi adapters & drivers","domain":"Wireless","tools":"airmon-ng,driver tools","books":"Wi-Foo","youtube":"Stök","project":"Enable monitor mode","ai":"Driver config helper"}]},
+            {"id":40,"weekLabel":"Week 40","title":"Aircrack-ng suite & capture","startDate":null,"endDate":null,"tasks":[{"id":"40-1","text":"Airodump-ng & aireplay-ng capturing","domain":"Wireless","tools":"aircrack-ng,airodump","books":"Wireless pentesting guides","youtube":"Stök","project":"Capture handshakes","ai":"Analyze handshakes"},{"id":"40-2","text":"Cracking WPA/WPA2 with Hashcat","domain":"Wireless","tools":"hashcat,aircrack-ng","books":"Practical Hash Cracking","youtube":"Hashcat","project":"Crack handshake lab","ai":"Tune rules"}]},
+            {"id":41,"weekLabel":"Week 41","title":"MITM & network manipulation","startDate":null,"endDate":null,"tasks":[{"id":"41-1","text":"ARP spoofing & Bettercap","domain":"Networking","tools":"bettercap,ettercap","books":"MITM resources","youtube":"Hak5","project":"MITM lab","ai":"Filter interesting traffic"},{"id":"41-2","text":"SSL stripping & HTTPS downgrade","domain":"Web","tools":"mitmproxy,bettercap","books":"Web security books","youtube":"PortSwigger","project":"HTTPS downgrade lab","ai":"Detect TLS anomalies"}]},
+            {"id":42,"weekLabel":"Week 42","title":"Evil Twin & Rogue AP","startDate":null,"endDate":null,"tasks":[{"id":"42-1","text":"Evil Twin & rogue AP deployment","domain":"Wireless","tools":"hostapd,airbase-ng","books":"Wireless pentesting guides","youtube":"Stök","project":"Phishing AP lab","ai":"Auto-serve phishing pages"},{"id":"42-2","text":"KRACK & WPA3 research","domain":"Wireless","tools":"research/CVE DB","books":"Research papers","youtube":"GynvaelEN","project":"Exploit timeline analysis","ai":"Summarize CVEs"}]},
+            {"id":43,"weekLabel":"Week 43","title":"JavaScript & client attacks","startDate":null,"endDate":null,"tasks":[{"id":"43-1","text":"DOM access & client-side XSS","domain":"Web","tools":"Browser DevTools,Burp","books":"WAWH","youtube":"PortSwigger","project":"Client XSS lab","ai":"Generate DOM payloads"},{"id":"43-2","text":"Browser security features & bypass","domain":"Web","tools":"devtools,burp","books":"Browser Security Handbook","youtube":"LiveOverflow","project":"Bypass lab","ai":"Enumerate bypass ideas"}]},
+            {"id":44,"weekLabel":"Week 44","title":"PHP flaws & includes","startDate":null,"endDate":null,"tasks":[{"id":"44-1","text":"File include & RFI vulnerabilities","domain":"Web","tools":"DVWA,Burp","books":"WAWH","youtube":"HackerSploit","project":"Include exploit lab","ai":"Locate LFI sinks"},{"id":"44-2","text":"Insecure deserialization & gadgets","domain":"Web","tools":"Burp,phpggc","books":"WAWH","youtube":"PortSwigger","project":"Deserialization demo","ai":"Find gadget chains"}]},
+            {"id":45,"weekLabel":"Week 45","title":"APIs & SSRF","startDate":null,"endDate":null,"tasks":[{"id":"45-1","text":"API security: auth & rate limits","domain":"Web","tools":"Postman,Burp","books":"API Security resources","youtube":"OWASP","project":"API fuzzing lab","ai":"Automate API fuzzing"},{"id":"45-2","text":"Server-Side Request Forgery","domain":"Web","tools":"Burp,ffuf","books":"WAWH","youtube":"PortSwigger","project":"SSRF lab","ai":"Find SSRF endpoints"}]},
+            {"id":46,"weekLabel":"Week 46","title":"Web exploit automation & reporting","startDate":null,"endDate":null,"tasks":[{"id":"46-1","text":"Exploit automation pipelines","domain":"AI","tools":"python,ffuf,burp","books":"Hacker Playbook","youtube":"John Hammond","project":"Automation pipeline","ai":"Integrate LLM for triage"},{"id":"46-2","text":"Auto-report generation & remediation","domain":"AI","tools":"python,OpenAI API","books":"Practical AI for Pentesters","youtube":"Two Minute Papers","project":"Report generator","ai":"Generate remediations"}]},
+            {"id":47,"weekLabel":"Week 47","title":"Hashing & password storage","startDate":null,"endDate":null,"tasks":[{"id":"47-1","text":"Hash functions, salt, HMAC","domain":"Crypto","tools":"openssl,hashlib","books":"Cryptography Engineering","youtube":"CryptoProf","project":"Hash storage lab","ai":"Flag weak hashes"},{"id":"47-2","text":"Password cracking with wordlists","domain":"Forensics","tools":"john,hashcat,rockyou","books":"Practical Hash Cracking","youtube":"Hashcat","project":"Crack lab","ai":"Tune rulesets"}]},
+            {"id":48,"weekLabel":"Week 48","title":"TLS/SSL & PKI","startDate":null,"endDate":null,"tasks":[{"id":"48-1","text":"TLS handshake analysis","domain":"Crypto","tools":"Wireshark,openssl","books":"SSL/TLS resources","youtube":"Chris Greer","project":"TLS analyzer","ai":"Parse handshake anomalies"},{"id":"48-2","text":"Certificate pinning & spoofing","domain":"Web","tools":"mitmproxy,Bettercap","books":"Web security","youtube":"PortSwigger","project":"Pinning bypass lab","ai":"Suggest bypass methods"}]},
+            {"id":49,"weekLabel":"Week 49","title":"VPNs, PKI & secure comms","startDate":null,"endDate":null,"tasks":[{"id":"49-1","text":"VPN internals & misconfigs","domain":"Networking","tools":"openvpn,wireguard","books":"Network Security","youtube":"NetworkChuck","project":"VPN audit lab","ai":"Check misconfigs"},{"id":"49-2","text":"HSMs & PKI infra analysis","domain":"Crypto","tools":"openssl,pkidoc","books":"PKI resources","youtube":"SecurityTube","project":"PKI analysis","ai":"Detect weak CAs"}]},
+            {"id":50,"weekLabel":"Week 50","title":"AI-assisted crypto & password audits","startDate":null,"endDate":null,"tasks":[{"id":"50-1","text":"LLM to detect weak crypto use","domain":"AI","tools":"OpenAI API,python","books":"Cryptography Engineering","youtube":"Two Minute Papers","project":"Crypto scanner","ai":"Auto-flag weak configs"},{"id":"50-2","text":"Password policy auditor","domain":"AI","tools":"python,OpenAI","books":"Auth guides","youtube":"The Cyber Mentor","project":"Policy auditor","ai":"Suggest remediations"}]},
+            {"id":51,"weekLabel":"Week 51","title":"Active Directory fundamentals","startDate":null,"endDate":null,"tasks":[{"id":"51-1","text":"Kerberos & LDAP basics","domain":"AD","tools":"ldapsearch,krb5tools","books":"Hacking AD: Red Team Guide","youtube":"IppSec","project":"AD mapping lab","ai":"Summarize AD topology"},{"id":"51-2","text":"Group Policy & trusts","domain":"AD","tools":"Group Policy tools,RSAT","books":"AD resources","youtube":"IppSec","project":"GPO audit","ai":"Detect risky GPOs"}]},
+            {"id":52,"weekLabel":"Week 52","title":"AD enumeration & tools","startDate":null,"endDate":null,"tasks":[{"id":"52-1","text":"Impacket,Responder & CME use","domain":"AD","tools":"Impacket,Responder,CrackMapExec","books":"Red Team resources","youtube":"Harmon","project":"AD enumeration lab","ai":"Automate outputs"},{"id":"52-2","text":"BloodHound graph analysis","domain":"AD","tools":"BloodHound,Neo4j","books":"BloodHound docs","youtube":"BloodHound tutorials","project":"Find attack paths","ai":"Prioritize paths"}]},
+            {"id":53,"weekLabel":"Week 53","title":"Lateral movement & persistence","startDate":null,"endDate":null,"tasks":[{"id":"53-1","text":"Pass-the-Hash & ticket attacks","domain":"AD","tools":"Mimikatz,Impacket","books":"Red Team Guide","youtube":"IppSec","project":"Lateral chain lab","ai":"Chain builder"},{"id":"53-2","text":"Persistence & defense evasion","domain":"AD","tools":"PowerShell,Metasploit","books":"Hacker Playbook","youtube":"The Cyber Mentor","project":"Evade detection lab","ai":"Detect persistence artifacts"}]},
+            {"id":54,"weekLabel":"Week 54","title":"AI-assisted AD recon","startDate":null,"endDate":null,"tasks":[{"id":"54-1","text":"LLM to analyze AD outputs","domain":"AI","tools":"OpenAI API,python","books":"Practical AI for Pentesters","youtube":"John Hammond","project":"AD report generator","ai":"Auto suggest attack chains"},{"id":"54-2","text":"Compromise timeline & reporting","domain":"Forensics","tools":"ELK,BloodHound","books":"Incident Response & Forensics","youtube":"HackerSploit","project":"Timeline builder","ai":"Summarize timeline"}]},
+            {"id":55,"weekLabel":"Week 55","title":"Cloud basics & IAM","startDate":null,"endDate":null,"tasks":[{"id":"55-1","text":"Cloud models & IAM fundamentals","domain":"Cloud","tools":"awscli,gcloud","books":"Cloud Security Handbook","youtube":"A Cloud Guru","project":"Map tenant resources","ai":"Check IAM perms"},{"id":"55-2","text":"AWS/GCP CLI enumeration","domain":"Cloud","tools":"aws-cli,gcloud","books":"Cloud Pentesting resources","youtube":"HackerSploit","project":"Enumerate cloud assets","ai":"Parse outputs"}]},
+            {"id":56,"weekLabel":"Week 56","title":"Containers & Kubernetes security","startDate":null,"endDate":null,"tasks":[{"id":"56-1","text":"Docker basics & misconfigs","domain":"Cloud","tools":"docker,kubectl","books":"Kubernetes Security","youtube":"Aqua Security","project":"Container misconfig lab","ai":"Detect misconfigs"},{"id":"56-2","text":"Trivy & kube-hunter scans","domain":"Cloud","tools":"trivy,kube-hunter","books":"Cloud security resources","youtube":"HackerSploit","project":"K8s scan lab","ai":"Auto-triage findings"}]},
+            {"id":57,"weekLabel":"Week 57","title":"Cloud misconfig exploitation","startDate":null,"endDate":null,"tasks":[{"id":"57-1","text":"S3/Bucket exposures & exfil","domain":"Cloud","tools":"awscli,scout","books":"Cloud Pentesting","youtube":"HackerSploit","project":"S3 exfil lab","ai":"Find exposed buckets"},{"id":"57-2","text":"Serverless function attacks","domain":"Cloud","tools":"aws lambda tools","books":"Serverless security","youtube":"CloudSec","project":"Serverless vuln lab","ai":"Detect risky functions"}]},
+            {"id":58,"weekLabel":"Week 58","title":"Disk imaging & FTK","startDate":null,"endDate":null,"tasks":[{"id":"58-1","text":"Disk imaging & acquisition","domain":"Forensics","tools":"FTK Imager,dd","books":"Digital Forensics with Open Source Tools","youtube":"DFIR Army","project":"Disk image lab","ai":"Automate hash checks"},{"id":"58-2","text":"Memory forensics with Volatility","domain":"Forensics","tools":"Volatility,rekall","books":"Art of Memory Forensics","youtube":"Volatility Foundation","project":"Memory analysis lab","ai":"Extract IOCs"}]},
+            {"id":59,"weekLabel":"Week 59","title":"Network forensics & SIEM","startDate":null,"endDate":null,"tasks":[{"id":"59-1","text":"PCAP analysis & timeline build","domain":"Forensics","tools":"Wireshark,capinfos","books":"Practical Packet Analysis","youtube":"Chris Greer","project":"PCAP timeline","ai":"Summarize sessions"},{"id":"59-2","text":"SIEM: ELK, Wazuh & Splunk basics","domain":"Forensics","tools":"ELK,Wazuh,Splunk","books":"SIEM guides","youtube":"Wazuh,Elastic","project":"SIEM deployment lab","ai":"Create alert rules"}]},
+            {"id":60,"weekLabel":"Week 60","title":"Incident response playbooks","startDate":null,"endDate":null,"tasks":[{"id":"60-1","text":"IR phases & playbook creation","domain":"Forensics","tools":"playbook templates","books":"Incident Response & Computer Forensics","youtube":"SANS","project":"IR playbook","ai":"Auto-fill playbook steps"},{"id":"60-2","text":"Artifact collection & chain of custody","domain":"Forensics","tools":"FTK,Autopsy,Volatility","books":"DFIR resources","youtube":"HackerSploit","project":"Artifact capture lab","ai":"Summarize artifacts"}]},
+            {"id":61,"weekLabel":"Week 61","title":"MITRE ATT&CK & red team ops","startDate":null,"endDate":null,"tasks":[{"id":"61-1","text":"MITRE ATT&CK mapping & TTPs","domain":"AD","tools":"ATT&CK Navigator","books":"MITRE ATT&CK docs","youtube":"MITRE","project":"Map exercise","ai":"Map observed behaviors"},{"id":"61-2","text":"Red Team campaign blueprint","domain":"AD","tools":"all","books":"Hacker Playbook","youtube":"The Cyber Mentor","project":"Design red team op","ai":"Plan stages"}]},
+            {"id":62,"weekLabel":"Week 62","title":"CTF practice: pwn & web","startDate":null,"endDate":null,"tasks":[{"id":"62-1","text":"Binary exploitation CTF pwn set","domain":"Reverse","tools":"pwntools,gdb","books":"Exploit dev resources","youtube":"LiveOverflow","project":"CTF pwn set","ai":"Solve helper templates"},{"id":"62-2","text":"Web & crypto CTF problems","domain":"Web","tools":"burp,python","books":"CTF writeups","youtube":"IppSec","project":"CTF web set","ai":"Auto-check vectors"}]},
+            {"id":63,"weekLabel":"Week 63","title":"Malware analysis & sandboxing","startDate":null,"endDate":null,"tasks":[{"id":"63-1","text":"Static & dynamic analysis pipeline","domain":"Malware","tools":"Ghidra,Cuckoo,PEStudio","books":"Practical Malware Analysis","youtube":"MalwareTech","project":"Analyze sample malware","ai":"Behavior summary"},{"id":"63-2","text":"Anti-analysis & sandbox evasion","domain":"Malware","tools":"research,vmtools","books":"Malware Analyst's Cookbook","youtube":"GynvaelEN","project":"Evasion detection lab","ai":"Detect evasive signs"}]},
+            {"id":64,"weekLabel":"Week 64","title":"AI red/blue lab & prompt injection","startDate":null,"endDate":null,"tasks":[{"id":"64-1","text":"LLM red-teaming & prompt injection","domain":"AI","tools":"OpenAI API,local LLMs","books":"LLM security resources","youtube":"HackerSploit","project":"Prompt injection lab","ai":"Harden prompts"},{"id":"64-2","text":"Build LLM-assisted recon+exploit pipeline","domain":"AI","tools":"LangChain,python","books":"Practical AI for Pentesters","youtube":"John Hammond","project":"End-to-end pipeline","ai":"Integrate LLM for triage"}]},
+            {"id":65,"weekLabel":"Week 65","title":"Certification prep & portfolio","startDate":null,"endDate":null,"tasks":[{"id":"65-1","text":"OSCP/OSCE/CRTP exam prep","domain":"Cert","tools":"PWK labs,TryHackMe,HTB","books":"PWK materials,Hacker Playbook","youtube":"IppSec,The Cyber Mentor","project":"Exam-style labs","ai":"Create exam study plan"},{"id":"65-2","text":"Writeups, portfolio & interviews","domain":"Career","tools":"markdown,git,blog","books":"Hacker Playbook","youtube":"John Hammond","project":"Publish 5 detailed reports","ai":"Auto-generate draft writeups"}]}
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const roadmapContainer = document.getElementById('roadmap-container');
+            const overallProgressContainer = document.getElementById('overall-progress-container');
+            const domainProgressContainer = document.getElementById('domain-progress-container');
+            const generatePdfButton = document.getElementById('generate-pdf');
+            const domainSelect = document.getElementById('domain-select');
+            const searchInput = document.getElementById('search-input');
+            const domainFilter = document.getElementById('domain-filter');
+            
+            let completedTasks = {};
+
+            // --- DATA INITIALIZATION ---
+            function init() {
+                loadProgress();
+                scheduleWeeks();
+                populateDomainFilter();
+                renderFilteredRoadmap(); // Initial render
+                updateAllProgressDisplays();
+                addFilterEventListeners();
+            }
+
+            function loadProgress() {
+                const savedProgress = localStorage.getItem('cybersecurityRoadmapProgress');
+                completedTasks = savedProgress ? JSON.parse(savedProgress) : {};
+            }
+
+            function saveProgress() {
+                localStorage.setItem('cybersecurityRoadmapProgress', JSON.stringify(completedTasks));
+            }
+            
+            function scheduleWeeks() {
+                const today = new Date();
+                roadmapData.forEach((week, index) => {
+                    const weekStart = new Date(today);
+                    weekStart.setDate(today.getDate() + (index * 7));
+                    const weekEnd = new Date(weekStart);
+                    weekEnd.setDate(weekStart.getDate() + 6);
+                    
+                    const formatDate = (date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    
+                    week.startDate = formatDate(weekStart);
+                    week.endDate = formatDate(weekEnd);
+                });
+            }
+
+            // --- RENDERING & FILTERING ---
+            function renderFilteredRoadmap() {
+                const searchTerm = searchInput.value;
+                const selectedDomain = domainFilter.value;
+                renderRoadmap(searchTerm, selectedDomain);
+            }
+
+            function renderRoadmap(searchTerm = '', selectedDomain = 'all') {
+                const lowerCaseSearchTerm = searchTerm.toLowerCase();
+                let html = '';
+
+                roadmapData.forEach(week => {
+                    const weekContent = `${week.weekLabel} ${week.title}`.toLowerCase();
+                    const weekMatchesSearch = weekContent.includes(lowerCaseSearchTerm);
+
+                    const tasksMatchingSearch = week.tasks.filter(task => {
+                        const domainMatch = selectedDomain === 'all' || task.domain === selectedDomain;
+                        if (!domainMatch) return false;
+                        if (!lowerCaseSearchTerm) return true;
+
+                        const taskContent = [
+                            task.text, task.tools, task.books, task.youtube, task.project, task.ai
+                        ].join(' ').toLowerCase();
+                        
+                        return taskContent.includes(lowerCaseSearchTerm);
+                    });
+                    
+                    let finalTasksToShow = tasksMatchingSearch;
+
+                    // If the week title matches search but no tasks did, show all tasks for that week that match the domain filter.
+                    if (weekMatchesSearch && tasksMatchingSearch.length === 0) {
+                        finalTasksToShow = week.tasks.filter(t => selectedDomain === 'all' || t.domain === selectedDomain);
+                    }
+
+                    // Only show the week if the title matches the search or there are tasks that match the filters.
+                    if ( (weekMatchesSearch || tasksMatchingSearch.length > 0) && finalTasksToShow.length > 0) {
+                        const weekProgress = calculateWeekProgress(week.tasks); // Progress is always for the whole week
+                        const isWeekCompleted = weekProgress === 100;
+
+                        html += `
+                            <details class="bg-bg-secondary rounded-lg shadow-md overflow-hidden" open>
+                                <summary class="p-4 cursor-pointer flex justify-between items-center border-l-4 ${isWeekCompleted ? 'border-completed-color' : 'border-accent-color'}">
+                                    <div>
+                                        <h3 class="font-bold text-lg">${week.weekLabel}: ${week.title}</h3>
+                                        <p class="text-sm text-gray-400">${week.startDate} - ${week.endDate}</p>
+                                    </div>
+                                    <div class="flex items-center space-x-4">
+                                       <span class="text-sm font-semibold">${weekProgress}%</span>
+                                       <svg class="w-6 h-6 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </div>
+                                </summary>
+                                <div class="p-4 border-t border-border-color">
+                                    ${finalTasksToShow.map(task => createTaskElement(task)).join('')}
+                                </div>
+                            </details>
+                        `;
+                    }
+                });
+                
+                if (html === '') {
+                    html = `<div class="bg-bg-secondary rounded-lg p-8 text-center text-gray-400">
+                                <h3 class="text-xl font-semibold">No results found</h3>
+                                <p class="mt-2">Try adjusting your search or filter criteria.</p>
+                            </div>`;
+                }
+
+                roadmapContainer.innerHTML = html;
+                addEventListenersToTasks();
+                lucide.createIcons();
+            }
+
+            function createTaskElement(task) {
+                const isChecked = completedTasks[task.id] ? 'checked' : '';
+                return `
+                    <div class="flex items-start space-x-3 p-3 border-b border-border-color last:border-b-0 hover:bg-gray-800 rounded-md">
+                        <input type="checkbox" data-task-id="${task.id}" ${isChecked} class="mt-1 task-checkbox rounded bg-gray-700 border-gray-600 text-accent-color focus:ring-accent-color">
+                        <div class="flex-1">
+                            <label for="task-${task.id}" class="font-medium ${isChecked ? 'line-through text-gray-500' : ''}">${task.text}</label>
+                            <div class="mt-2 text-xs text-gray-400 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
+                                <p class="flex items-center"><i data-lucide="tag" class="mr-2 text-gray-500"></i><strong class="text-gray-300 mr-2">Domain:</strong> ${task.domain}</p>
+                                <p class="flex items-center"><i data-lucide="wrench" class="mr-2 text-gray-500"></i><strong class="text-gray-300 mr-2">Tools:</strong> ${task.tools}</p>
+                                <p class="flex items-center"><i data-lucide="book" class="mr-2 text-gray-500"></i><strong class="text-gray-300 mr-2">Books:</strong> ${task.books}</p>
+                                <p class="flex items-center"><i data-lucide="youtube" class="mr-2 text-gray-500"></i><strong class="text-gray-300 mr-2">YouTube:</strong> ${task.youtube}</p>
+                                <p class="flex items-center"><i data-lucide="folder-git-2" class="mr-2 text-gray-500"></i><strong class="text-gray-300 mr-2">Project:</strong> ${task.project}</p>
+                                <p class="flex items-center"><i data-lucide="sparkles" class="mr-2 text-gray-500"></i><strong class="text-gray-300 mr-2">AI Tip:</strong> ${task.ai}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function updateAllProgressDisplays() {
+                updateOverallProgress();
+                updateDomainProgress();
+                updateCertificateGenerator();
+            }
+
+            function createProgressBar(label, value, id) {
+                const isCompleted = value === 100;
+                return `
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-sm font-medium">${label}</span>
+                            <span class="text-sm font-medium">${value}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="${id}" class="progress-bar-fill ${isCompleted ? 'completed' : ''}" style="width: ${value}%;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            function updateOverallProgress() {
+                const totalTasks = roadmapData.flatMap(week => week.tasks).length;
+                const completedCount = Object.values(completedTasks).filter(Boolean).length;
+                const percentage = totalTasks > 0 ? Math.round((completedCount / totalTasks) * 100) : 0;
+                overallProgressContainer.innerHTML = createProgressBar('Overall Progress', percentage, 'overall-progress-bar');
+            }
+
+            function updateDomainProgress() {
+                const domainStats = calculateDomainStats();
+                let html = '';
+                Object.entries(domainStats).sort().forEach(([domain, stats]) => {
+                    html += createProgressBar(domain, stats.percentage, `domain-progress-${domain}`);
+                });
+                domainProgressContainer.innerHTML = html;
+            }
+
+            function updateCertificateGenerator() {
+                const domainStats = calculateDomainStats();
+                const completedDomains = Object.entries(domainStats)
+                    .filter(([_, stats]) => stats.percentage === 100)
+                    .map(([domain, _]) => domain);
+
+                domainSelect.innerHTML = '<option>Select a completed domain</option>';
+                if (completedDomains.length > 0) {
+                    completedDomains.forEach(domain => {
+                        const option = document.createElement('option');
+                        option.value = domain;
+                        option.textContent = domain;
+                        domainSelect.appendChild(option);
+                    });
+                    domainSelect.disabled = false;
+                } else {
+                    domainSelect.disabled = true;
+                }
+            }
+
+            // --- CALCULATIONS ---
+            function calculateWeekProgress(tasks) {
+                if (tasks.length === 0) return 0;
+                const completedInWeek = tasks.filter(task => completedTasks[task.id]).length;
+                return Math.round((completedInWeek / tasks.length) * 100);
+            }
+
+            function calculateDomainStats() {
+                const domains = {};
+                roadmapData.flatMap(week => week.tasks).forEach(task => {
+                    if (!domains[task.domain]) {
+                        domains[task.domain] = { total: 0, completed: 0 };
+                    }
+                    domains[task.domain].total++;
+                    if (completedTasks[task.id]) {
+                        domains[task.domain].completed++;
+                    }
+                });
+
+                Object.keys(domains).forEach(domain => {
+                    const stats = domains[domain];
+                    stats.percentage = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+                });
+                return domains;
+            }
+
+            // --- EVENT HANDLING ---
+            function addEventListenersToTasks() {
+                roadmapContainer.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                    checkbox.addEventListener('change', handleTaskToggle);
+                });
+            }
+            
+            function addFilterEventListeners() {
+                searchInput.addEventListener('input', renderFilteredRoadmap);
+                domainFilter.addEventListener('change', renderFilteredRoadmap);
+            }
+            
+            function populateDomainFilter() {
+                const domains = [...new Set(roadmapData.flatMap(week => week.tasks.map(task => task.domain)))].sort();
+                domains.forEach(domain => {
+                    const option = document.createElement('option');
+                    option.value = domain;
+                    option.textContent = domain;
+                    domainFilter.appendChild(option);
+                });
+            }
+
+            function handleTaskToggle(event) {
+                const taskId = event.target.dataset.taskId;
+                completedTasks[taskId] = event.target.checked;
+                saveProgress();
+                updateAllProgressDisplays();
+                renderFilteredRoadmap(); // Re-render to update week progress bar if visible
+            }
+            
+            generatePdfButton.addEventListener('click', () => {
+                const name = document.getElementById('certificate-name').value.trim();
+                const domain = domainSelect.value;
+                if (!name) {
+                    alert('Please enter your name.');
+                    return;
+                }
+                if (domain === 'Select a completed domain') {
+                    alert('Please select a completed domain.');
+                    return;
+                }
+                
+                generateCertificate(name, domain);
+            });
+            
+            async function generateCertificate(name, domain) {
+                const { jsPDF } = window.jspdf;
+                const certificateElement = document.getElementById('certificate-template');
+                
+                document.getElementById('cert-name').textContent = name.toUpperCase();
+                document.getElementById('cert-domain').textContent = domain;
+                document.getElementById('cert-date').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+                // Temporarily make it part of the render tree but not visible on screen
+                certificateElement.style.position = 'fixed';
+                certificateElement.style.left = '0';
+                certificateElement.style.top = '0';
+                certificateElement.style.zIndex = '-100';
+                
+                const canvas = await html2canvas(certificateElement, { 
+                    scale: 2,
+                    backgroundColor: '#ffffff' // Ensure capture has a white background
+                });
+                const imgData = canvas.toDataURL('image/png');
+                
+                // Hide it again completely
+                certificateElement.style.position = 'absolute';
+                certificateElement.style.left = '-9999px';
+                certificateElement.style.top = '-9999px';
+                certificateElement.style.zIndex = 'auto';
+
+                const pdf = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'px',
+                    format: [800, 565]
+                });
+                
+                pdf.addImage(imgData, 'PNG', 0, 0, 800, 565);
+                pdf.save(`Certificate_${domain.replace(/\s/g, '_')}_${name.replace(/\s/g, '_')}.pdf`);
+            }
+
+            init();
+        });
+    </script>
+</body>
+</html>
+
