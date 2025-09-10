@@ -70,76 +70,127 @@
     </style>
 </head>
 <body class="p-4 sm:p-6 md:p-8">
-
     <div class="max-w-7xl mx-auto">
-        <!-- Header -->
-        <header class="text-center mb-8">
-            <h1 class="text-3xl sm:text-4xl font-bold text-white">Project _Mr_Robot</h1>
-            <p class="text-md text-gray-400 mt-2">Master cybersecurity by day, hack the shadows by night—your journey from white hat to dark criminal</p>
-        </header>
-
-        <!-- Main Grid Layout -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            <!-- Left Column: Progress & Certificate -->
-            <aside class="lg:col-span-1 space-y-8 lg:sticky top-8 self-start">
-                <!-- Overall Progress -->
-                <div class="bg-bg-secondary p-6 rounded-lg shadow-lg">
-                    <h2 class="text-xl font-semibold mb-4">Overall Progress</h2>
-                    <div id="overall-progress-container">
-                        <!-- Overall progress bar will be injected here -->
-                    </div>
-                </div>
-
-                <!-- Domain-wise Progress -->
-                <div class="bg-bg-secondary p-6 rounded-lg shadow-lg">
-                    <h2 class="text-xl font-semibold mb-4">Domain Progress</h2>
-                    <div id="domain-progress-container" class="space-y-4">
-                        <!-- Domain progress bars will be injected here -->
-                    </div>
-                </div>
-
-                <!-- Certificate Generator -->
-                <div class="bg-bg-secondary p-6 rounded-lg shadow-lg">
-                    <h2 class="text-xl font-semibold mb-4">Generate Certificate</h2>
-                    <p class="text-gray-400 text-sm mb-4">Complete all tasks in a domain to unlock your certificate.</p>
-                    <div class="space-y-4">
-                        <input type="text" id="certificate-name" placeholder="Enter Your Full Name" class="w-full bg-gray-700 text-white p-3 rounded-md border border-border-color focus:ring-2 focus:ring-accent-color focus:outline-none">
-                        <select id="domain-select" class="w-full bg-gray-700 text-white p-3 rounded-md border border-border-color focus:ring-2 focus:ring-accent-color focus:outline-none custom-select" disabled>
-                            <option>Select a completed domain</option>
-                        </select>
-                        <button id="generate-pdf" class="w-full bg-accent-color hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md transition duration-300 disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center justify-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                            Download Certificate
-                        </button>
-                    </div>
-                </div>
-            </aside>
-
-            <!-- Right Column: Roadmap -->
-            <main class="lg:col-span-2">
-                <!-- Filter and Search Controls -->
-                <div class="bg-bg-secondary p-4 rounded-lg shadow-lg mb-6 flex flex-col sm:flex-row gap-4 sticky top-8 z-10">
-                    <div class="flex-1">
-                        <label for="search-input" class="block text-sm font-medium text-gray-400 mb-1">Search Roadmap</label>
-                        <input type="search" id="search-input" placeholder="e.g., 'XSS', 'Python', 'Week 5'..." class="w-full bg-gray-700 text-white p-2 rounded-md border border-border-color focus:ring-2 focus:ring-accent-color focus:outline-none">
-                    </div>
-                    <div class="flex-1">
-                        <label for="domain-filter" class="block text-sm font-medium text-gray-400 mb-1">Filter by Domain</label>
-                        <select id="domain-filter" class="w-full bg-gray-700 text-white p-2 rounded-md border border-border-color focus:ring-2 focus:ring-accent-color focus:outline-none custom-select">
-                            <option value="all">All Domains</option>
-                            <!-- Domains will be populated here -->
-                        </select>
-                    </div>
-                </div>
-
-                <div id="roadmap-container" class="space-y-4">
-                    <!-- Weeks will be dynamically injected here -->
-                </div>
-            </main>
-
-        </div>
+      <!-- Header -->
+      <header class="text-center mb-8">
+        <h1 class="text-3xl sm:text-4xl font-bold text-white">Project _Mr_Robot</h1>
+        <p class="text-md text-gray-400 mt-2">
+          Master cybersecurity by day, hack the shadows by night—your journey from white hat to dark criminal
+        </p>
+      </header>
+  
+      <!-- Main Grid Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Right Column: Roadmap -->
+        <main class="lg:col-span-2">
+          <!-- Filter and Search Controls -->
+          <div
+            class="bg-bg-secondary p-4 rounded-lg shadow-lg mb-6 flex flex-col sm:flex-row gap-4 sticky top-8 z-10"
+          >
+            <div class="flex-1">
+              <label
+                for="search-input"
+                class="block text-sm font-medium text-gray-400 mb-1"
+                >Search Roadmap</label
+              >
+              <input
+                type="search"
+                id="search-input"
+                placeholder="e.g., 'XSS', 'Python', 'Week 5'..."
+                class="w-full bg-gray-700 text-white p-2 rounded-md border border-border-color focus:ring-2 focus:ring-accent-color focus:outline-none"
+              />
+            </div>
+            <div class="flex-1">
+              <label
+                for="domain-filter"
+                class="block text-sm font-medium text-gray-400 mb-1"
+                >Filter by Domain</label
+              >
+              <select
+                id="domain-filter"
+                class="w-full bg-gray-700 text-white p-2 rounded-md border border-border-color focus:ring-2 focus:ring-accent-color focus:outline-none custom-select"
+              >
+                <option value="all">All Domains</option>
+                <!-- Domains will be populated here -->
+              </select>
+            </div>
+          </div>
+  
+          <div id="roadmap-container" class="space-y-4">
+            <!-- Weeks will be dynamically injected here -->
+          </div>
+        </main>
+  
+        <!-- Left Column: Progress & Certificate -->
+        <aside class="lg:col-span-1 space-y-8 lg:sticky top-8 self-start">
+          <!-- Overall Progress -->
+          <div class="bg-bg-secondary p-6 rounded-lg shadow-lg">
+            <h2 class="text-xl font-semibold mb-4">Overall Progress</h2>
+            <div id="overall-progress-container">
+              <!-- Overall progress bar will be injected here -->
+            </div>
+          </div>
+  
+          <!-- Domain-wise Progress -->
+          <div class="bg-bg-secondary p-6 rounded-lg shadow-lg">
+            <h2 class="text-xl font-semibold mb-4">Domain Progress</h2>
+            <div id="domain-progress-container" class="space-y-4">
+              <!-- Domain progress bars will be injected here -->
+            </div>
+          </div>
+  
+          <!-- Certificate Generator -->
+          <div class="bg-bg-secondary p-6 rounded-lg shadow-lg">
+            <h2 class="text-xl font-semibold mb-4">Generate Certificate</h2>
+            <p class="text-gray-400 text-sm mb-4">
+              Complete all tasks in a domain to unlock your certificate.
+            </p>
+            <div class="space-y-4">
+              <input
+                type="text"
+                id="certificate-name"
+                placeholder="Enter Your Full Name"
+                class="w-full bg-gray-700 text-white p-3 rounded-md border border-border-color focus:ring-2 focus:ring-accent-color focus:outline-none"
+              />
+              <select
+                id="domain-select"
+                class="w-full bg-gray-700 text-white p-3 rounded-md border border-border-color focus:ring-2 focus:ring-accent-color focus:outline-none custom-select"
+                disabled
+              >
+                <option>Select a completed domain</option>
+              </select>
+              <button
+                id="generate-pdf"
+                class="w-full bg-accent-color hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md transition duration-300 disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center justify-center"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="inline-block mr-2"
+                >
+                  <path
+                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                  ></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download Certificate
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
+  </body>
+  
     
     <!-- Hidden element for PDF generation -->
     <div id="certificate-template" class="w-[800px] h-[565px] p-8 bg-gray-50 text-gray-800 absolute -left-full -top-full" style="font-family: 'Merriweather', serif;">
@@ -156,7 +207,7 @@
 
             <div class="flex justify-between w-full mt-auto items-end px-4">
                 <div class="text-left">
-                    <p class="font-semibold text-gray-600 mb-2">Date</p>
+                    <p class="font-semibold text-gray-600 mb-2">Date:</p>
                     <p id="cert-date" class="border-t-2 border-gray-700 pt-1 font-semibold"></p>
                 </div>
 
@@ -554,7 +605,7 @@
             init();
         });
     </script>
-   <footer style="text-align:center; padding:10px; background:#23223d; opacity:60%;:fixed; bottom:0; width:100%;">
+    <footer style="text-align:center; padding:10px; background:#23223d; opacity:60%;:fixed; bottom:0; width:100%;">
         &copy; 2025 Shivam Kumar. All rights reserved.
       </footer>
       
